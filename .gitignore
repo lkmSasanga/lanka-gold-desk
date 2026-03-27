@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python scraper (script/)
+script/.venv/
+script/**/__pycache__/
+*.pyc
