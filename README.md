@@ -15,6 +15,18 @@ It has three parts:
 | **Scraper**   | Python 3.10+, BeautifulSoup     | Collects daily rates from IdeaBeam's public page        |
 | **Storage**   | Supabase (Postgres) or Postgres | Stores one row per day; read-only to the public via RLS |
 
+## Project status
+
+| Part                     | Status                                    |
+| ------------------------ | ----------------------------------------- |
+| Dashboard and analytics  | ✅ Working, using bundled sample data     |
+| Scraper (IdeaBeam)       | ✅ Built and tested, not running yet      |
+| Live database (Supabase) | ⏸️ Supported in code, not connected yet   |
+| Daily scheduled scraping | ⏸️ Workflow included, schedule turned off |
+
+The live-data pipeline is fully written but not switched on yet. Until it is, the dashboard
+runs on sample data and labels it clearly. The sections below explain how to enable it.
+
 > **Not financial advice.** The signals are simple heuristics for research and education.
 > Always do your own research before buying or selling gold.
 
@@ -41,7 +53,7 @@ npm run dev
 Open <http://localhost:3000>. With no environment variables set, the dashboard shows the
 bundled **sample data** from `data/gold-history.json` and labels it as such.
 
-## Using live data with Supabase
+## Using live data with Supabase (optional, not enabled yet)
 
 1. **Create a Supabase project** at <https://supabase.com>.
 2. **Create the table and policies.** In the Supabase SQL Editor, run, in order:
@@ -91,14 +103,14 @@ python scrape_ideabeam.py --sync
 
 ### Scheduled scraping with GitHub Actions
 
-[`.github/workflows/scrape.yml`](.github/workflows/scrape.yml) runs the scraper every day.
-To turn it on in your fork, add two repository secrets under
-**Settings → Secrets and variables → Actions**:
+[`.github/workflows/scrape.yml`](.github/workflows/scrape.yml) runs the scraper on GitHub.
+For now it only runs when started manually from the **Actions** tab. To scrape every day:
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+1. Add two repository secrets under **Settings → Secrets and variables → Actions**:
+   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+2. Uncomment the `schedule` block at the top of the workflow file.
 
-Without these secrets, the workflow skips the sync step and finishes successfully.
+Without the secrets, the workflow scrapes and prints a summary but doesn't save anything.
 
 ## Deploying
 
@@ -160,6 +172,14 @@ This project isn't affiliated with IdeaBeam. The prices belong to their publishe
 respect the site's terms of use and keep scraping to about once a day. The MIT license covers
 this project's code, not third-party data. The bundled `data/gold-history.json` is sample data
 for development only.
+
+## Roadmap
+
+- [ ] Connect a live database and turn on daily scraping
+- [ ] Show the international spot price next to local prices, to chart Sri Lanka's local premium
+- [ ] Add longer moving averages (90-day, 200-day)
+
+Ideas and pull requests are welcome.
 
 ## Contributing
 
