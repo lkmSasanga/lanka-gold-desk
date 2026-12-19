@@ -1,9 +1,13 @@
 name: Scrape gold prices
 
+# Live data is not enabled yet, so this workflow only runs when started manually
+# (Actions tab -> "Scrape gold prices" -> Run workflow).
+# To scrape automatically every day, add the Supabase secrets (see README) and
+# uncomment the schedule below.
 on:
-  schedule:
-    # Daily at 05:17 UTC (10:47 in Sri Lanka).
-    - cron: "17 5 * * *"
+  # schedule:
+  #   # Daily at 05:17 UTC (10:47 in Sri Lanka).
+  #   - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
