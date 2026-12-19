@@ -4,5 +4,3 @@ package-lock.json
 script/.venv
 coverage
 next-env.d.ts
-AGENTS.md
-CLAUDE.md
