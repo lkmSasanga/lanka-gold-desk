@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for security problems. Instead, report them privately
-through GitHub's [private vulnerability reporting](https://github.com/lkmSasanga/analyse-gold-price-web/security/advisories/new).
+through GitHub's [private vulnerability reporting](https://github.com/lkmSasanga/lanka-gold-desk/security/advisories/new).
 
 Include what you found, how to reproduce it, and its possible impact. You can expect an
 initial response within a week.

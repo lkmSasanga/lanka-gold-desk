@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/lkmSasanga/analyse-gold-price-web/security/advisories/new
+    url: https://github.com/lkmSasanga/lanka-gold-desk/security/advisories/new
     about: Please report security issues privately.

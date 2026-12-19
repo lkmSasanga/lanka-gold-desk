@@ -1,5 +1,5 @@
 {
-  "name": "analyse-gold-price",
+  "name": "lanka-gold-desk",
   "version": "1.0.0",
   "private": true,
   "description": "Open-source analytics dashboard for Sri Lankan 22K and 24K gold prices (LKR), with a Python scraper and Supabase storage.",
@@ -7,12 +7,12 @@
   "author": "Malindu Sasanga (https://www.malindusasanga.com)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lkmSasanga/analyse-gold-price-web.git"
+    "url": "git+https://github.com/lkmSasanga/lanka-gold-desk.git"
   },
   "bugs": {
-    "url": "https://github.com/lkmSasanga/analyse-gold-price-web/issues"
+    "url": "https://github.com/lkmSasanga/lanka-gold-desk/issues"
   },
-  "homepage": "https://github.com/lkmSasanga/analyse-gold-price-web#readme",
+  "homepage": "https://github.com/lkmSasanga/lanka-gold-desk#readme",
   "keywords": [
     "gold",
     "sri-lanka",

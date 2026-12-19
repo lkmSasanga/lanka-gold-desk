@@ -1,6 +1,6 @@
 # Gold desk: Sri Lanka gold price analytics
 
-[![CI](https://github.com/lkmSasanga/analyse-gold-price-web/actions/workflows/ci.yml/badge.svg)](https://github.com/lkmSasanga/analyse-gold-price-web/actions/workflows/ci.yml)
+[![CI](https://github.com/lkmSasanga/lanka-gold-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/lkmSasanga/lanka-gold-desk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An open-source dashboard that tracks **22K and 24K gold prices in Sri Lanka (LKR)** and turns
@@ -44,8 +44,8 @@ runs on sample data and labels it clearly. The sections below explain how to ena
 Requires **Node.js 20.9+** (see `.nvmrc`).
 
 ```bash
-git clone https://github.com/lkmSasanga/analyse-gold-price-web.git
-cd analyse-gold-price-web
+git clone https://github.com/lkmSasanga/lanka-gold-desk.git
+cd lanka-gold-desk
 npm install
 npm run dev
 ```
