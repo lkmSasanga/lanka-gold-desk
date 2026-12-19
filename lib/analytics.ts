@@ -1,9 +1,4 @@
-import type {
-  AnalyticsSummary,
-  ChartPoint,
-  GoldDayRow,
-  ParsedRow,
-} from "./types";
+import type { AnalyticsSummary, ChartPoint, GoldDayRow, ParsedRow } from "./types";
 
 function num(x: string | null | undefined): number | null {
   if (x == null || x === "") return null;
@@ -71,16 +66,13 @@ function rollingStd(values: (number | null)[], window: number): (number | null)[
       out.push(null);
       continue;
     }
-    const slice = cleaned
-      .slice(i - window + 1, i + 1)
-      .filter((x): x is number => x != null);
+    const slice = cleaned.slice(i - window + 1, i + 1).filter((x): x is number => x != null);
     if (slice.length < window) {
       out.push(null);
       continue;
     }
     const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
-    const v =
-      slice.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (slice.length - 1);
+    const v = slice.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (slice.length - 1);
     out.push(Math.sqrt(v));
   }
   return out;
@@ -136,8 +128,7 @@ function zScore(x: number, series: number[]): number | null {
   const window = series.length;
   if (window < 2) return null;
   const mean = series.reduce((a, b) => a + b, 0) / window;
-  const v =
-    series.reduce((acc, v0) => acc + (v0 - mean) ** 2, 0) / (window - 1);
+  const v = series.reduce((acc, v0) => acc + (v0 - mean) ** 2, 0) / (window - 1);
   const sd = Math.sqrt(v);
   if (sd === 0) return null;
   return (x - mean) / sd;
@@ -160,8 +151,7 @@ function bollinger(
     }
     const slice = prices.slice(i - window + 1, i + 1);
     const mean = slice.reduce((a, b) => a + b, 0) / window;
-    const variance =
-      slice.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (window - 1);
+    const variance = slice.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (window - 1);
     const sd = Math.sqrt(variance);
     upper.push(m + k * sd);
     lower.push(m - k * sd);
@@ -184,14 +174,10 @@ function buildSignal(
   if (sma7 != null && sma30 != null) {
     if (lastPrice > sma7 && sma7 > sma30) {
       score += 1;
-      reasons.push(
-        `${labelKt} is above 7D & 30D averages (short–medium uptrend).`,
-      );
+      reasons.push(`${labelKt} is above 7D & 30D averages (short–medium uptrend).`);
     } else if (lastPrice < sma7 && sma7 < sma30) {
       score -= 1;
-      reasons.push(
-        `${labelKt} is below 7D & 30D averages (short–medium downtrend).`,
-      );
+      reasons.push(`${labelKt} is below 7D & 30D averages (short–medium downtrend).`);
     } else {
       reasons.push("Moving averages are mixed; trend is unclear.");
     }
@@ -227,9 +213,7 @@ function buildSignal(
     reasons.push("Price touched above upper Bollinger band (20D).");
   }
 
-  reasons.push(
-    "This is not financial advice—use for research alongside your own judgement.",
-  );
+  reasons.push("This is not financial advice—use for research alongside your own judgement.");
 
   let label: AnalyticsSummary["signal"]["label"] = "neutral";
   if (score >= 1.25) label = "cautious_buy";
@@ -238,10 +222,7 @@ function buildSignal(
   return { label, score, reasons };
 }
 
-export function buildChartSeries(
-  rows: ParsedRow[],
-  focus: "k24" | "k22",
-): ChartPoint[] {
+export function buildChartSeries(rows: ParsedRow[], focus: "k24" | "k22"): ChartPoint[] {
   const prices = rows.map((r) => (focus === "k24" ? r.k24 : r.k22));
   const s7 = sma(prices, 7);
   const s30 = sma(prices, 30);
@@ -297,8 +278,7 @@ export function summarize(rows: ParsedRow[], focus: "k24" | "k22"): AnalyticsSum
   const rsi14 = rsiArr[rsiArr.length - 1] ?? null;
 
   const theoretical = last.k24 * (22 / 24);
-  const lastSpreadPct =
-    theoretical !== 0 ? ((last.k22 - theoretical) / theoretical) * 100 : 0;
+  const lastSpreadPct = theoretical !== 0 ? ((last.k22 - theoretical) / theoretical) * 100 : 0;
   const spreads = rows.slice(-30).map((r) => {
     const t = r.k24 * (22 / 24);
     return t !== 0 ? ((r.k22 - t) / t) * 100 : 0;

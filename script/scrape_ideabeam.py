@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """
-Fetch 22K / 24K gold rates from IdeaBeam's public page.
+Fetch Sri Lankan 22K / 24K gold rates from IdeaBeam's public page.
 
-Note: The site embeds ~50 recent trading days in HTML; there is no paginated API on-page.
-Long history builds up if you run this daily, or you must use another source / archives.
+The page embeds roughly the last 50 trading days in its HTML; there is no paginated API,
+so long history accumulates by running this script daily (for example from the
+"Scrape gold prices" GitHub Actions workflow).
+
+Usage:
+    python scrape_ideabeam.py            # scrape and print a summary
+    python scrape_ideabeam.py --json     # also print every parsed row as JSON
+    python scrape_ideabeam.py --sync     # upsert rows into Supabase (needs script/.env)
+
+Please respect IdeaBeam's terms of use and keep requests infrequent (once a day is plenty).
 """
 
 from __future__ import annotations
@@ -13,7 +21,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -26,6 +34,9 @@ from dotenv import load_dotenv
 _SCRIPT_DIR = Path(__file__).resolve().parent
 
 IDEABEAM_URL = "https://www.ideabeam.com/finance/rates/goldprice.php"
+SOURCE = "ideabeam"
+TABLE = "gold_prices_lk"
+USER_AGENT = "analyse-gold-price/1.0 (+https://github.com/lkmSasanga/analyse-gold-price-web)"
 
 RS_RE = re.compile(r"Rs\.\s*([\d,]+(?:\.\d+)?)")
 UPDATED_ON_RE = re.compile(
@@ -66,7 +77,7 @@ def fetch_html(url: str = IDEABEAM_URL, timeout: float = 30.0) -> str:
         url,
         timeout=timeout,
         headers={
-            "User-Agent": "GoldRatesResearch/1.0 (+local scrape; IdeaBeam public page)",
+            "User-Agent": USER_AGENT,
             "Accept": "text/html,application/xhtml+xml",
         },
     )
@@ -216,8 +227,8 @@ def merge_today_from_summary(
     return sorted(by_date.values(), key=lambda r: r.price_date, reverse=True)
 
 
-def scrape(url: str = IDEABEAM_URL) -> dict[str, Any]:
-    html = fetch_html(url)
+def parse_page(html: str, url: str = IDEABEAM_URL) -> dict[str, Any]:
+    """Parse an IdeaBeam gold price page. Pure function: no network access."""
     soup = BeautifulSoup(html, "html.parser")
     summary = parse_summary_table(soup)
     as_of = parse_updated_on_date(soup)
@@ -233,12 +244,16 @@ def scrape(url: str = IDEABEAM_URL) -> dict[str, Any]:
     }
 
 
-def _to_sql_numeric(v: Any) -> float | None:
+def scrape(url: str = IDEABEAM_URL) -> dict[str, Any]:
+    """Download and parse the IdeaBeam page."""
+    return parse_page(fetch_html(url), url=url)
+
+
+def _to_sql_numeric(v: Any) -> str | None:
+    """Send numerics as strings so Postgres `numeric` keeps exact decimal values."""
     if v is None:
         return None
-    if isinstance(v, Decimal):
-        return float(v)
-    return float(v)
+    return str(v)
 
 
 def history_to_supabase_rows(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -252,21 +267,36 @@ def history_to_supabase_rows(history: list[dict[str, Any]]) -> list[dict[str, An
                 "k24_8g_lkr": _to_sql_numeric(h.get("k24_8g_lkr")),
                 "k22_1g_lkr": _to_sql_numeric(h["k22_1g_lkr"]),
                 "k22_8g_lkr": _to_sql_numeric(h["k22_8g_lkr"]),
-                "source": "ideabeam",
+                "source": SOURCE,
             }
         )
     return rows
 
 
-def upsert_supabase(history: list[dict[str, Any]]) -> None:
+def _supabase_credentials() -> tuple[str, str]:
+    """Read Supabase credentials from the environment or script/.env."""
     load_dotenv(_SCRIPT_DIR / ".env")
     url = os.environ.get("SUPABASE_URL", "").strip()
-    key = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not key and os.environ.get("SUPABASE_ANON_KEY", "").strip():
+        # Backwards compatibility with older setups. Only works if the database still
+        # allows anonymous writes, which sql/002_rls_public_read.sql removes.
+        print(
+            "Warning: SUPABASE_ANON_KEY is deprecated for syncing; "
+            "set SUPABASE_SERVICE_ROLE_KEY instead.",
+            file=sys.stderr,
+        )
+        key = os.environ["SUPABASE_ANON_KEY"].strip()
     if not url or not key:
         raise ValueError(
-            "Set SUPABASE_URL and SUPABASE_ANON_KEY in script/.env (see .env.example). "
-            "Apply sql/002_rls_anon_scraper.sql so anon can upsert."
+            "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY "
+            "(environment variables or script/.env; see script/.env.example)."
         )
+    return url, key
+
+
+def upsert_supabase(history: list[dict[str, Any]]) -> None:
+    url, key = _supabase_credentials()
 
     try:
         from supabase import create_client
@@ -275,7 +305,7 @@ def upsert_supabase(history: list[dict[str, Any]]) -> None:
 
     rows = history_to_supabase_rows(history)
     client = create_client(url, key)
-    client.table("gold_prices_lk").upsert(rows, on_conflict="source,price_date").execute()
+    client.table(TABLE).upsert(rows, on_conflict="source,price_date").execute()
 
 
 def main() -> None:
@@ -284,7 +314,7 @@ def main() -> None:
     parser.add_argument(
         "--sync",
         action="store_true",
-        help="Upsert scraped rows into Supabase using SUPABASE_ANON_KEY",
+        help="Upsert scraped rows into Supabase (needs SUPABASE_SERVICE_ROLE_KEY)",
     )
     parser.add_argument("--url", default=IDEABEAM_URL)
     args = parser.parse_args()
@@ -314,7 +344,7 @@ def main() -> None:
     if args.sync:
         try:
             upsert_supabase(data["history"])
-        except (ValueError, ImportError) as e:
+        except Exception as e:  # noqa: BLE001 - report any client/API error cleanly
             print(f"Supabase sync failed: {e}", file=sys.stderr)
             sys.exit(3)
         print(f"Supabase: upserted {data['row_count']} row(s) (on conflict: source, price_date).")

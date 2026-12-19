@@ -1,36 +1,171 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gold desk: Sri Lanka gold price analytics
 
-## Getting Started
+[![CI](https://github.com/lkmSasanga/analyse-gold-price-web/actions/workflows/ci.yml/badge.svg)](https://github.com/lkmSasanga/analyse-gold-price-web/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-First, run the development server:
+An open-source dashboard that tracks **22K and 24K gold prices in Sri Lanka (LKR)** and turns
+them into easy-to-read analytics: trends, volatility, Bollinger bands, RSI and the 22K/24K
+spread, plus a plain-language "interpretation engine".
+
+It has three parts:
+
+| Part          | Tech                            | What it does                                            |
+| ------------- | ------------------------------- | ------------------------------------------------------- |
+| **Dashboard** | Next.js 16, React 19, Recharts  | Reads daily prices and renders the analytics            |
+| **Scraper**   | Python 3.10+, BeautifulSoup     | Collects daily rates from IdeaBeam's public page        |
+| **Storage**   | Supabase (Postgres) or Postgres | Stores one row per day; read-only to the public via RLS |
+
+> **Not financial advice.** The signals are simple heuristics for research and education.
+> Always do your own research before buying or selling gold.
+
+## Features
+
+- Latest 1g and 8g (1 pawn) prices for 22K and 24K
+- Daily, 7-day and 30-day change
+- 7-day and 30-day simple moving averages, 20-day Bollinger bands (±2σ)
+- Volatility of daily moves, 30-day max drawdown, z-score vs 30-day mean, RSI(14)
+- 22K price vs the theoretical 22/24 share of 24K (a rough view of retailer premium)
+- Works out of the box with bundled sample data, so no database is needed to try it
+
+## Quick start (no database)
+
+Requires **Node.js 20.9+** (see `.nvmrc`).
 
 ```bash
+git clone https://github.com/lkmSasanga/analyse-gold-price-web.git
+cd analyse-gold-price-web
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. With no environment variables set, the dashboard shows the
+bundled **sample data** from `data/gold-history.json` and labels it as such.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Using live data with Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Create a Supabase project** at <https://supabase.com>.
+2. **Create the table and policies.** In the Supabase SQL Editor, run, in order:
+   - [`script/sql/001_gold_prices_lk.sql`](script/sql/001_gold_prices_lk.sql): creates `public.gold_prices_lk`
+   - [`script/sql/002_rls_public_read.sql`](script/sql/002_rls_public_read.sql): makes the table read-only for the public key
+3. **Configure the dashboard.** Copy `.env.example` to `.env.local` and set:
 
-## Learn More
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLIC_KEY=your-anon-or-publishable-key
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. **Load prices** with the scraper (next section), then run `npm run dev`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional settings:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable            | Default    | Description                                                 |
+| ------------------- | ---------- | ----------------------------------------------------------- |
+| `GOLD_PRICE_SOURCE` | `ideabeam` | Which `source` value to read                                |
+| `GOLD_HISTORY_DAYS` | `730`      | How many most-recent days to load (max 5000)                |
+| `DATABASE_URL`      | (unset)    | Direct Postgres connection, used only if Supabase isn't set |
 
-## Deploy on Vercel
+## The scraper
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The scraper reads IdeaBeam's public gold price page, which shows roughly the last 50 trading
+days. Running it once a day builds up a longer history over time.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cd script
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python scrape_ideabeam.py          # scrape and print a summary
+python scrape_ideabeam.py --json   # also print every parsed row as JSON
+```
+
+To write the rows to Supabase, copy `script/.env.example` to `script/.env` and set
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then:
+
+```bash
+python scrape_ideabeam.py --sync
+```
+
+> The **service role key** bypasses Row Level Security. Keep it secret: use it only for the
+> scraper (locally or as a GitHub Actions secret), never in the Next.js app or a browser.
+
+### Scheduled scraping with GitHub Actions
+
+[`.github/workflows/scrape.yml`](.github/workflows/scrape.yml) runs the scraper every day.
+To turn it on in your fork, add two repository secrets under
+**Settings → Secrets and variables → Actions**:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Without these secrets, the workflow skips the sync step and finishes successfully.
+
+## Deploying
+
+The dashboard is a standard Next.js app, so it deploys to [Vercel](https://vercel.com) or
+any Node.js host. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLIC_KEY` in your
+host's environment settings. The page is regenerated in the background at most once an hour.
+
+## Project structure
+
+```text
+app/                    Next.js App Router (page, layout, error boundary)
+components/dashboard/   Dashboard UI and charts
+lib/analytics.ts        Indicator maths (SMA, RSI, Bollinger, drawdown, signal)
+lib/getGoldData.ts      Data loading: Supabase → Postgres → sample JSON
+data/gold-history.json  Sample data for local development
+script/                 Python scraper, SQL schema and tests
+.github/workflows/      CI and the daily scrape job
+```
+
+## Development
+
+```bash
+npm run dev           # start the dev server
+npm run check         # lint + typecheck + format check + tests
+npm test              # unit tests (Vitest)
+npm run format        # format with Prettier
+npm run build         # production build
+```
+
+Scraper tests and linting:
+
+```bash
+cd script
+pip install -r requirements-dev.txt
+pytest
+ruff check . && ruff format --check .
+```
+
+## How the signal works
+
+The "Lean constructive / Neutral / Lean cautious" pill adds up a few simple rules for the
+selected karat:
+
+| Rule                                       | Score |
+| ------------------------------------------ | ----- |
+| Price above SMA7 and SMA7 above SMA30      | +1    |
+| Price below SMA7 and SMA7 below SMA30      | −1    |
+| z-score vs 30-day mean below −1 / above +1 | +1/−1 |
+| RSI(14) below 35 / above 65                | ±0.5  |
+| Price below lower / above upper Bollinger  | ±0.5  |
+
+A total of **≥ 1.25** shows "Lean constructive" and **≤ −1.25** shows "Lean cautious".
+See [`lib/analytics.ts`](lib/analytics.ts) for the details.
+
+## Data source and attribution
+
+Live prices are collected from [IdeaBeam](https://www.ideabeam.com/finance/rates/goldprice.php).
+This project isn't affiliated with IdeaBeam. The prices belong to their publishers, so please
+respect the site's terms of use and keep scraping to about once a day. The MIT license covers
+this project's code, not third-party data. The bundled `data/gold-history.json` is sample data
+for development only.
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © Malindu Sasanga

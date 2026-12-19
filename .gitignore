@@ -43,5 +43,12 @@ next-env.d.ts
 
 # Python scraper (script/)
 script/.venv/
-script/**/__pycache__/
+**/__pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+
+# editors (shared VS Code recommendations are kept)
+.vscode/*
+!.vscode/extensions.json
+.idea/

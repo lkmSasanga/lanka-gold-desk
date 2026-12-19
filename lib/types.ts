@@ -1,3 +1,4 @@
+/** One day of prices as stored in `public.gold_prices_lk` (numeric columns as strings). */
 export type GoldDayRow = {
   price_date: string;
   gold_ounce_lkr: string | null;
@@ -7,16 +8,25 @@ export type GoldDayRow = {
   k22_8g_lkr: string;
 };
 
+/** Where the dashboard's data came from. */
+export type DataBackend = "supabase" | "postgres" | "sample";
+
+export type GoldDataMeta = {
+  currency: string;
+  locale: string;
+  sourceNote?: string;
+  units?: Record<string, string>;
+  generatedAt?: string;
+  /** Set by the loader; absent in the raw JSON sample file. */
+  backend?: DataBackend;
+};
+
 export type GoldDataFile = {
-  meta: {
-    currency: string;
-    locale: string;
-    sourceNote?: string;
-    units?: Record<string, string>;
-    generatedAt?: string;
-  };
+  meta: GoldDataMeta;
   history: GoldDayRow[];
 };
+
+export type KaratFocus = "k24" | "k22";
 
 export type ParsedRow = {
   date: string;

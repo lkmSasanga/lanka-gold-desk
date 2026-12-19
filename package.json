@@ -1,14 +1,44 @@
 {
   "name": "analyse-gold-price",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "Open-source analytics dashboard for Sri Lankan 22K and 24K gold prices (LKR), with a Python scraper and Supabase storage.",
+  "license": "MIT",
+  "author": "Malindu Sasanga (https://www.malindusasanga.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lkmSasanga/analyse-gold-price-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lkmSasanga/analyse-gold-price-web/issues"
+  },
+  "homepage": "https://github.com/lkmSasanga/analyse-gold-price-web#readme",
+  "keywords": [
+    "gold",
+    "sri-lanka",
+    "lkr",
+    "nextjs",
+    "supabase",
+    "analytics",
+    "dashboard"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.100.1",
     "next": "16.2.1",
     "pg": "^8.20.0",
     "react": "19.2.4",
@@ -24,7 +54,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   }
 }
