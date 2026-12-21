@@ -4,6 +4,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    target-branch: staging
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
@@ -17,6 +18,7 @@ updates:
 
   - package-ecosystem: pip
     directory: /script
+    target-branch: staging
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
@@ -29,6 +31,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: staging
     schedule:
       interval: monthly
     open-pull-requests-limit: 1

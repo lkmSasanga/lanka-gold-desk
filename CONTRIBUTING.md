@@ -9,9 +9,20 @@ Thanks for helping improve Gold desk! Bug reports, ideas and pull requests are a
 3. Run `npm run dev`. The app works with the bundled sample data, so you don't need a database.
 4. For scraper work, set up the Python environment as described in the README.
 
+## Branches
+
+| Branch    | Purpose                                                   |
+| --------- | --------------------------------------------------------- |
+| `main`    | Released, stable code. Only updated by merging `staging`. |
+| `staging` | Integration branch. All pull requests target `staging`.   |
+
+Changes are tested on `staging` first, then released by opening a pull request from
+`staging` into `main`.
+
 ## Making a change
 
-1. Create a branch from `main`: `git checkout -b feat/short-description`.
+1. Create a branch from `staging`:
+   `git fetch origin && git checkout -b feat/short-description origin/staging`.
 2. Keep changes focused. One feature or fix per pull request is easiest to review.
 3. Add or update tests when you change behaviour:
    - TypeScript analytics: `lib/*.test.ts` (Vitest)
@@ -24,7 +35,7 @@ Thanks for helping improve Gold desk! Bug reports, ideas and pull requests are a
    cd script && pytest && ruff check . && ruff format --check .
    ```
 
-5. Open a pull request and fill in the template. CI runs the same checks.
+5. Open a pull request **against `staging`** and fill in the template. CI runs the same checks.
 
 ## Code style
 
