@@ -8,7 +8,7 @@ export const lkr = new Intl.NumberFormat("en-LK", {
 
 const compact = new Intl.NumberFormat("en-LK", {
   notation: "compact",
-  maximumFractionDigits: 1,
+  maximumFractionDigits: 2,
 });
 
 export function formatCompact(v: unknown): string {
@@ -36,3 +36,12 @@ export const chartGridStroke = "#27272a";
 
 /** Size used for the server render, before ResponsiveContainer measures the real box. */
 export const chartInitialDimension = { width: 800, height: 300 } as const;
+
+/**
+ * Y-axis domain for price charts: fit the data with a little padding instead of starting at
+ * zero, so day-to-day movement is visible.
+ */
+export const priceAxisDomain: [(min: number) => number, (max: number) => number] = [
+  (min) => Math.floor(min * 0.99),
+  (max) => Math.ceil(max * 1.01),
+];

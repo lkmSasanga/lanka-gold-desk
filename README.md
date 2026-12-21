@@ -7,6 +7,16 @@ An open-source dashboard that tracks **22K and 24K gold prices in Sri Lanka (LKR
 them into easy-to-read analytics: trends, volatility, Bollinger bands, RSI and the 22K/24K
 spread, plus a plain-language "interpretation engine".
 
+![Gold desk dashboard showing 24K price with moving averages and Bollinger bands, a 22K vs 24K comparison, karat spread and the interpretation engine](docs/screenshots/dashboard.png)
+
+<details>
+<summary>Mobile view</summary>
+<br>
+<img src="docs/screenshots/mobile.png" alt="Gold desk on a phone: headline prices and daily, 7-day and 30-day changes" width="320">
+</details>
+
+_Screenshots use the bundled sample data._
+
 It has three parts:
 
 | Part          | Tech                            | What it does                                            |

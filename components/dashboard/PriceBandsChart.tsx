@@ -18,6 +18,7 @@ import {
   formatCompact,
   karatLabel,
   lkr,
+  priceAxisDomain,
 } from "./format";
 
 function PriceTooltip({
@@ -54,7 +55,12 @@ export function PriceBandsChart({ data, focus }: { data: ChartPoint[]; focus: Ka
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 6" stroke={chartGridStroke} vertical={false} />
         <XAxis dataKey="date" tick={chartAxisTick} tickMargin={8} minTickGap={24} />
-        <YAxis tick={chartAxisTick} tickFormatter={formatCompact} width={48} />
+        <YAxis
+          tick={chartAxisTick}
+          tickFormatter={formatCompact}
+          width={48}
+          domain={priceAxisDomain}
+        />
         <Tooltip
           content={(props) => (
             <PriceTooltip
