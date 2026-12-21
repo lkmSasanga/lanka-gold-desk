@@ -17,6 +17,7 @@ import {
   chartInitialDimension,
   formatCompact,
   lkr,
+  priceAxisDomain,
 } from "./format";
 
 export function KaratCompareChart({ data }: { data: ChartPoint[] }) {
@@ -25,7 +26,12 @@ export function KaratCompareChart({ data }: { data: ChartPoint[] }) {
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 6" stroke={chartGridStroke} vertical={false} />
         <XAxis dataKey="date" tick={chartAxisTick} minTickGap={28} />
-        <YAxis tick={chartAxisTick} tickFormatter={formatCompact} width={48} />
+        <YAxis
+          tick={chartAxisTick}
+          tickFormatter={formatCompact}
+          width={48}
+          domain={priceAxisDomain}
+        />
         <Tooltip
           content={({ active, payload }) => {
             const p = active ? (payload?.[0]?.payload as ChartPoint | undefined) : undefined;
