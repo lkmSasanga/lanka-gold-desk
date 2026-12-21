@@ -36,7 +36,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 IDEABEAM_URL = "https://www.ideabeam.com/finance/rates/goldprice.php"
 SOURCE = "ideabeam"
 TABLE = "gold_prices_lk"
-USER_AGENT = "analyse-gold-price/1.0 (+https://github.com/lkmSasanga/analyse-gold-price-web)"
+USER_AGENT = "lanka-gold-desk/1.0 (+https://github.com/lkmSasanga/lanka-gold-desk)"
 
 RS_RE = re.compile(r"Rs\.\s*([\d,]+(?:\.\d+)?)")
 UPDATED_ON_RE = re.compile(

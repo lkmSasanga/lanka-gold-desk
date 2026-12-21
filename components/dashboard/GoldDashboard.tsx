@@ -220,7 +220,7 @@ export function GoldDashboard({ data }: { data: GoldDataFile }) {
         <p>
           Not financial advice. Open source on{" "}
           <a
-            href="https://github.com/lkmSasanga/analyse-gold-price-web"
+            href="https://github.com/lkmSasanga/lanka-gold-desk"
             className="text-zinc-400 underline-offset-2 hover:underline"
             target="_blank"
             rel="noopener noreferrer"
