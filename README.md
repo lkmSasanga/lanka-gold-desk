@@ -1,11 +1,15 @@
-# Gold desk: Sri Lanka gold price analytics
+# Lanka Gold Desk
+
+**Is gold in Sri Lanka high, low or about normal right now?** Lanka Gold Desk is an open-source
+dashboard that turns daily 22K and 24K prices (LKR) into charts and plain-language context.
 
 [![CI](https://github.com/lkmSasanga/lanka-gold-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/lkmSasanga/lanka-gold-desk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-An open-source dashboard that tracks **22K and 24K gold prices in Sri Lanka (LKR)** and turns
-them into easy-to-read analytics: trends, volatility, Bollinger bands, RSI and the 22K/24K
-spread, plus a plain-language "interpretation engine".
+[Quick start](#quick-start) · [Features](#features) · [Live data](#using-live-data-with-supabase-optional-not-enabled-yet) · [How the signal works](#how-the-signal-works) · [Roadmap](#roadmap)
 
 ![Gold desk dashboard showing 24K price with moving averages and Bollinger bands, a 22K vs 24K comparison, karat spread and the interpretation engine](docs/screenshots/dashboard.png)
 
@@ -15,43 +19,17 @@ spread, plus a plain-language "interpretation engine".
 <img src="docs/screenshots/mobile.png" alt="Gold desk on a phone: headline prices and daily, 7-day and 30-day changes" width="320">
 </details>
 
-_Screenshots use the bundled sample data._
+_Screenshots use the bundled sample data, not live prices._
 
-It has three parts:
+## Why this exists
 
-| Part          | Tech                            | What it does                                            |
-| ------------- | ------------------------------- | ------------------------------------------------------- |
-| **Dashboard** | Next.js 16, React 19, Recharts  | Reads daily prices and renders the analytics            |
-| **Scraper**   | Python 3.10+, BeautifulSoup     | Collects daily rates from IdeaBeam's public page        |
-| **Storage**   | Supabase (Postgres) or Postgres | Stores one row per day; read-only to the public via RLS |
+Gold rate pages usually show today's price. They rarely show whether that price is unusual
+compared with the last month, or how the 22K price compares with its share of 24K. This project
+adds that context, with every formula open for you to read and check.
 
-## Project status
+## Quick start
 
-| Part                     | Status                                    |
-| ------------------------ | ----------------------------------------- |
-| Dashboard and analytics  | ✅ Working, using bundled sample data     |
-| Scraper (IdeaBeam)       | ✅ Built and tested, not running yet      |
-| Live database (Supabase) | ⏸️ Supported in code, not connected yet   |
-| Daily scheduled scraping | ⏸️ Workflow included, schedule turned off |
-
-The live-data pipeline is fully written but not switched on yet. Until it is, the dashboard
-runs on sample data and labels it clearly. The sections below explain how to enable it.
-
-> **Not financial advice.** The signals are simple heuristics for research and education.
-> Always do your own research before buying or selling gold.
-
-## Features
-
-- Latest 1g and 8g (1 pawn) prices for 22K and 24K
-- Daily, 7-day and 30-day change
-- 7-day and 30-day simple moving averages, 20-day Bollinger bands (±2σ)
-- Volatility of daily moves, 30-day max drawdown, z-score vs 30-day mean, RSI(14)
-- 22K price vs the theoretical 22/24 share of 24K (a rough view of retailer premium)
-- Works out of the box with bundled sample data, so no database is needed to try it
-
-## Quick start (no database)
-
-Requires **Node.js 20.9+** (see `.nvmrc`).
+Requires **Node.js 20.9+** (see `.nvmrc`). No database, API key or account needed.
 
 ```bash
 git clone https://github.com/lkmSasanga/lanka-gold-desk.git
@@ -62,6 +40,44 @@ npm run dev
 
 Open <http://localhost:3000>. With no environment variables set, the dashboard shows the
 bundled **sample data** from `data/gold-history.json` and labels it as such.
+
+Or deploy your own copy:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FlkmSasanga%2Flanka-gold-desk)
+
+## Features
+
+- **Prices that match how gold is sold here:** 1g and 8g (1 pawn), in 22K and 24K
+- **Trends:** daily, 7-day and 30-day change, with 7-day and 30-day moving averages
+- **Context:** 20-day Bollinger bands (±2σ), z-score vs the 30-day mean and RSI(14)
+- **Risk:** volatility of daily moves and 30-day max drawdown
+- **22K vs 24K:** the 22K price against its theoretical 22/24 share of 24K, a rough view of
+  retailer premium
+- **Plain-language signal:** a simple, [fully documented](#how-the-signal-works) score instead of
+  a black box
+
+> **Not financial advice.** The signals are simple heuristics for research and education.
+> Always do your own research before buying or selling gold.
+
+## How it's built
+
+| Part          | Tech                            | What it does                                            |
+| ------------- | ------------------------------- | ------------------------------------------------------- |
+| **Dashboard** | Next.js 16, React 19, Recharts  | Reads daily prices and renders the analytics            |
+| **Scraper**   | Python 3.10+, BeautifulSoup     | Collects daily rates from IdeaBeam's public page        |
+| **Storage**   | Supabase (Postgres) or Postgres | Stores one row per day; read-only to the public via RLS |
+
+### Project status
+
+| Part                     | Status                                    |
+| ------------------------ | ----------------------------------------- |
+| Dashboard and analytics  | ✅ Working, using bundled sample data     |
+| Scraper (IdeaBeam)       | ✅ Built and tested, not running yet      |
+| Live database (Supabase) | ⏸️ Supported in code, not connected yet   |
+| Daily scheduled scraping | ⏸️ Workflow included, schedule turned off |
+
+The live-data pipeline is written but not switched on yet. The next sections explain how to
+enable it.
 
 ## Using live data with Supabase (optional, not enabled yet)
 
@@ -189,13 +205,16 @@ for development only.
 - [ ] Show the international spot price next to local prices, to chart Sri Lanka's local premium
 - [ ] Add longer moving averages (90-day, 200-day)
 
-Ideas and pull requests are welcome.
+Have another idea? [Open an issue](https://github.com/lkmSasanga/lanka-gold-desk/issues).
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our
-[Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+Pull requests are welcome, and the roadmap items above are good places to start. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) first. To report
+a security problem, see [SECURITY.md](SECURITY.md).
+
+If you find this project useful, a ⭐ helps other people discover it.
 
 ## License
 
-[MIT](LICENSE) © Malindu Sasanga
+[MIT](LICENSE) © [Malindu Sasanga](https://www.malindusasanga.com)
